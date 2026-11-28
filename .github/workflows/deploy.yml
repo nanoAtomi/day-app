@@ -16,7 +16,9 @@
 name: Deploy
 
 on:
-  workflow_run:
+  # Safe here: it runs only for green builds of pushes to this repository (see the job's
+  # "if"), so it never checks out or runs code from a pull request.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
     workflows: ["Build image"]
     types: [completed]
     branches: [main]
@@ -44,12 +46,15 @@ jobs:
     # After a build: only a green one for a push (pull requests build too, never deploy).
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      # nosemgrep: workflow-run-target-code-checkout - the commit of a push to main, see "if".
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          persist-credentials: false
           # portal.yml of the commit that was built, not of whatever main is now.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
