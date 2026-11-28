@@ -33,8 +33,12 @@ export function cookieDomain(): string | undefined {
 }
 
 export function readCookie(name: string): string | null {
-  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
-  return match ? decodeURIComponent(match[1]) : null;
+  // Plain string lookup: no regular expression built from a name.
+  for (const part of document.cookie ? document.cookie.split('; ') : []) {
+    const eq = part.indexOf('=');
+    if (eq > 0 && part.slice(0, eq) === name) return decodeURIComponent(part.slice(eq + 1));
+  }
+  return null;
 }
 
 export function writeCookie(name: string, value: string | null): void {

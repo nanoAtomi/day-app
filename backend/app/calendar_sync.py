@@ -133,7 +133,9 @@ def parse_events(ics: bytes, zone: ZoneInfo, first: date, last: date) -> list[di
             from_minute = max(0, int((begins - day_start).total_seconds() // 60))
             to_minute = min(DAY_MINUTES, int((ends - day_start).total_seconds() // 60))
             if day >= first and to_minute > from_minute:
-                key = hashlib.sha1(f"{uid}|{begins.isoformat()}".encode()).hexdigest()[:40]
+                # A stable id to recognise an event again, not a signature: changing the hash would
+                # duplicate every synced event once.
+                key = hashlib.sha1(f"{uid}|{begins.isoformat()}".encode(), usedforsecurity=False).hexdigest()[:40]  # nosemgrep
                 events.append({"date": day, "start_minute": from_minute, "end_minute": max(to_minute, from_minute + 5), "title": title, "key": key})
             day += timedelta(days=1)
     return events
