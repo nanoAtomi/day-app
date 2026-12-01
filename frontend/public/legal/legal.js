@@ -11,9 +11,14 @@
 //   profile, else a person that leads to the portal's sign-in.
 (function () {
   var root = document.documentElement;
+  // Plain string lookup: no regular expression built from a name.
   var cookie = function (name) {
-    var match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
-    return match ? match[1] : null;
+    var parts = document.cookie ? document.cookie.split('; ') : [];
+    for (var i = 0; i < parts.length; i++) {
+      var eq = parts[i].indexOf('=');
+      if (eq > 0 && parts[i].slice(0, eq) === name) return parts[i].slice(eq + 1);
+    }
+    return null;
   };
   var applyTheme = function () {
     var theme = cookie('nicasso-theme');
