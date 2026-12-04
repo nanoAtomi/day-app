@@ -8,7 +8,7 @@ import { isDark, LANGUAGE_NAMES, setView, toggleTheme, type View } from '../pref
  * copy into `src/components/` next to the shell you pick: PlatformBar or
  * PlatformSidebar). Same measures, icons and behaviour as the portal and nicasso.de:
  *
- *   (AB) Name / e-mail
+ *   (AB) Name / e-mail   (accountName: profile name, else the e-mail)
  *   [🌐 Deutsch ▾] [☾]        language: system picker on touch, styled list with a mouse
  *   ─────────────
  *   <app items> · Edit profile · Feedback · Sign out
@@ -63,6 +63,17 @@ export const menuItemClass = 'flex min-h-11 w-full items-center gap-3 rounded-lg
 /** Class for the icon inside such an entry. */
 export const menuIconClass = 'size-5 text-slate-500 dark:text-slate-400';
 
+/**
+ * Who the menu shows - one rule on the portal, nicasso.de and every app: the full name
+ * from the portal profile, else the full e-mail. Without a name in the profile the
+ * gateway sends the e-mail's local part (`X-Auth-Request-Name`; other people in the app
+ * see that, not the address), so the menu shows the e-mail instead.
+ */
+export function accountName(user: Pick<PlatformUser, 'name' | 'email'>): string {
+  if (!user.email) return user.name;
+  return !user.name || user.name === user.email.split('@')[0] ? user.email : user.name;
+}
+
 export function initials(name: string): string {
   const parts = name.replace(/@.*/, '').split(/[\s._-]+/).filter(Boolean);
   return ((parts[0]?.[0] ?? '?') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
@@ -105,7 +116,7 @@ export function AccountMenu({
     };
   }, [open]);
 
-  const face = initials(user.name);
+  const face = initials(accountName(user));
   return (
     <div ref={ref} className="relative">
       <button
@@ -145,13 +156,14 @@ export function AccountMenu({
 export function AccountPanel({ user, items, onDone }: { user: PlatformUser; items?: ReactNode; onDone: () => void }) {
   const { t } = useTranslation();
   const item = menuItemClass;
+  const name = accountName(user);
   return (
     <>
       <div className="flex items-center gap-3 px-1">
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-slate-900 text-base font-semibold text-white dark:bg-white dark:text-slate-900">{initials(user.name)}</span>
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-slate-900 text-base font-semibold text-white dark:bg-white dark:text-slate-900">{initials(name)}</span>
         <span className="min-w-0">
-          <span className="block truncate font-semibold">{user.name}</span>
-          {user.email && user.email !== user.name && <span className="block truncate text-sm text-slate-500 dark:text-slate-400">{user.email}</span>}
+          <span className="block truncate font-semibold">{name}</span>
+          {user.email && user.email !== name && <span className="block truncate text-sm text-slate-500 dark:text-slate-400">{user.email}</span>}
         </span>
       </div>
       <div className="mt-5">

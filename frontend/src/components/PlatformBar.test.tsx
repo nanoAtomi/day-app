@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../i18n';
+import { accountName } from './AccountMenu';
 import { PlatformBar, type PlatformUser } from './PlatformBar';
 
 const alice: PlatformUser = {
@@ -68,5 +69,13 @@ describe('PlatformBar', () => {
     expect(screen.queryByRole('link', { name: /portal/i })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
     expect(screen.queryByRole('link', { name: /Sign out/ })).not.toBeInTheDocument();
+  });
+
+  it('shows the profile name, else the whole e-mail - as the portal does', () => {
+    expect(accountName({ name: 'Alice Example', email: 'alice@example.com' })).toBe('Alice Example');
+    // No name in the profile: the gateway sends the e-mail's local part.
+    expect(accountName({ name: 'alice', email: 'alice@example.com' })).toBe('alice@example.com');
+    expect(accountName({ name: '', email: 'alice@example.com' })).toBe('alice@example.com');
+    expect(accountName({ name: 'dev', email: null })).toBe('dev');
   });
 });
