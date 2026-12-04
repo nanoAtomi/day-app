@@ -83,4 +83,4 @@ Update in place, never append notes like "changed on …"; done plans and ADRs a
 |---|---|
 | Backend | `cd backend && python -m pip install -r requirements-dev.txt && python -m pytest -q` (CI runs it against PostgreSQL 17) |
 | Frontend | `cd frontend && npm ci && npm run typecheck && npm test` |
-| Image | `docker build -t day-app .` |
+| Image | `docker build -t day .` |

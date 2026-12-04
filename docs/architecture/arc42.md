@@ -48,7 +48,7 @@ Push notifications go out through the browsers' push services (Web Push, VAPID).
 
 ## 7. Deployment
 
-One image `ghcr.io/nanoatomi/day-app` (Node builds the SPA, Python serves it and the API), run by the portal as container `app-day` with its own PostgreSQL 17. See [operations/deployment.md](../operations/deployment.md).
+One image `ghcr.io/nicasso-webs/day` (Node builds the SPA, Python serves it and the API), run by the portal as container `app-day` with its own PostgreSQL 17. See [operations/deployment.md](../operations/deployment.md).
 
 ## 8. Concepts
 
