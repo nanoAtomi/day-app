@@ -39,7 +39,7 @@ concurrency:
 env:
   APP_URL: https://day.nicasso.de
   APP_SLUG: day
-  IMAGE: ghcr.io/nanoatomi/day-app
+  IMAGE: ghcr.io/nicasso-webs/day
 
 jobs:
   deploy:

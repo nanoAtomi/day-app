@@ -1,4 +1,4 @@
-# Tests and builds ghcr.io/nanoatomi/day-app:sha-<commit> (and :latest on main).
+# Tests and builds ghcr.io/nicasso-webs/day:sha-<commit> (and :latest on main).
 # Nothing goes live here - after a green run on main the "Deploy" workflow releases it.
 # Pull requests run the same tests and image build but push nothing. The job "test" sums
 # up every other job: it is the one check branch protection requires before a merge.
@@ -85,7 +85,7 @@ jobs:
       - id: meta
         uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
         with:
-          images: ghcr.io/nanoatomi/day-app
+          images: ghcr.io/nicasso-webs/day
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=sha,prefix=sha-
